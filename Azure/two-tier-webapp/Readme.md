@@ -131,6 +131,9 @@ Pull request -> GitHub Actions -> HCP Terraform -> Azure
 - **OIDC from HCP Terraform to Azure.** HCP gets short-lived credentials
   for each run, so no Azure client secret is stored anywhere.
 
+  <img width="340" height="478" alt="CI-PR" src="https://github.com/user-attachments/assets/e7049fc6-5a05-4f98-993c-b1730eb747c9" />
+
+
 ## Guardrails - Using Azure policy
 
 
