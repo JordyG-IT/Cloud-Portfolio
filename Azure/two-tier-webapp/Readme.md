@@ -7,9 +7,9 @@ This project demonstrates a secure two-tier hosting pattern in Azure, using netw
 
 ## Project Status
 
-**Current Task:** Refactor Terraform to use Modules
+**Current Task:** Implement Continuous Delivery System
 
-**Next Task:** Architect CI/CD system.
+**Next Task:** Create an image via docker and deliver it to virtual machines at runtime.
 
 ---
 
@@ -102,7 +102,34 @@ Database
 
 ## Infrastructure as Code
 
-The environment was initially built manually to understand and validate the architecture, and is now fully managed via Terraform.
+The environment was initially built manually to understand and validate the architecture. It is now managed via Terraform, except for the DNS zone, SSH keys, and policies, which are managed separately. 
+
+## CI/CD & Authentication
+
+### Continuous Integration
+
+This pipeline currently runs in my private lab repo and will move here once the deployment stage is finished.
+
+Every pull request that changes the Terraform code gets an automatic
+plan, so infrastructure changes can be reviewed before they are merged.
+
+```
+Pull request -> GitHub Actions -> HCP Terraform -> Azure
+                (API token)       (OIDC)
+```
+
+#### What runs on each pull request
+
+1. `fmt` and `validate`: quick checks on the GitHub runner
+2. `plan`: runs in HCP Terraform, which holds the state
+
+#### Decisions
+- **GitHub Actions in front of HCP Terraform.** I chose this over HCP's
+  built-in VCS workflow so I can add my own pre-checks and security
+  scanners around Terraform. GitHub Actions authenticates to HCP Terraform
+  with an API token, and HCP runs the plan and holds the state.
+- **OIDC from HCP Terraform to Azure.** HCP gets short-lived credentials
+  for each run, so no Azure client secret is stored anywhere.
 
 ## Guardrails - Using Azure policy
 

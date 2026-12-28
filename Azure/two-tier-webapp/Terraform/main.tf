@@ -168,4 +168,5 @@ module "virtual_machine" {
   network_interface_ids = [azurerm_network_interface.public_nic.id]
   admin_ssh_key         = data.azurerm_ssh_public_key.ssh_store.public_key
   tags                  = local.common_tags
+  depends_on = [ module.sql_db ]
 }
