@@ -7,7 +7,7 @@ This project demonstrates a secure two-tier hosting pattern in Azure, using netw
 
 ## Project Status
 
-**Current Task:** Implement Continuous Delivery System
+**Current Task:** Inline security scanning
 
 **Next Task:** Create an image via docker and deliver it to virtual machines at runtime.
 
@@ -30,7 +30,7 @@ This project demonstrates a secure two-tier hosting pattern in Azure, using netw
 | Application VM     | Ubuntu 24.04 LTS                   |
 | Web Server         | Nginx                              |
 | Database           | Azure SQL                          |
-| SQL Region         | West US 2                          |
+| SQL Region         | West US 2, West US 3               |
 | Private Endpoint   | `SQLPrivateEndpoint`               |
 | Private DNS Zone   | `privatelink.database.windows.net` |
 
@@ -133,6 +133,20 @@ Pull request -> GitHub Actions -> HCP Terraform -> Azure
 
   <img width="340" height="478" alt="CI-PR" src="https://github.com/user-attachments/assets/e7049fc6-5a05-4f98-993c-b1730eb747c9" />
 
+### Continuous Deployment
+
+Merging a pull request into `main` triggers a second workflow that runs
+`terraform apply` through HCP Terraform. For now, reviewing the plan
+before merging is the gate.
+
+#### What broke and what I learned
+- **Azure SQL was restricted in West US 2.** The plan passed, but the
+  apply failed. I moved only the SQL server to West US 3 and kept the
+  private endpoint in the app's network.
+- **My own policy blocked the fix.** West US 3 wasn't an allowed
+  location, so Azure denied it until I approved the region on purpose.
+- **HCP uses a separate identity for plan and apply.** Plans worked, but
+  applies failed until Azure trusted both.
 
 ## Guardrails - Using Azure policy
 
@@ -145,12 +159,10 @@ Azure Policy keeps the lab inside defined limits. It restricts where resources c
 
 | Policy | Effect | Purpose |
 |---|---|---|
-| Allowed locations | Deny | Restricts deployments to West US 2, so the whole stack stays in one region and avoids cross-region traffic costs |
+| Allowed locations | Deny | Restricts deployments to West US 2 and West US 3 so the whole stack stays in one region and avoids cross-region traffic costs |
 | Allowed virtual machine size SKUs | Deny | Limits VMs to `Standard_B2s` and `Standard_D2s_v3` to keep lab costs predictable |
 | Public network access on Azure SQL Database should be disabled | Audit | Confirms the SQL server is only reachable through its private endpoint |
 | Require the `environment` tag | Audit | Keeps every resource tagged consistently with the Terraform `common_tags` |
-
-The allowed locations and SKUs are initiative parameters, so adding a region or a VM size means editing the assignment, not the initiative.
 
 ### Rollout approach
 
