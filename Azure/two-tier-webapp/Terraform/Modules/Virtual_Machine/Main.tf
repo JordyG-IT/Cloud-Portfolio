@@ -1,12 +1,13 @@
 
 resource "azurerm_linux_virtual_machine" "webapp_vm1" {
-  name                = var.name
-  resource_group_name = var.resource_group_name
-  location            = var.location
-  size                = var.vm_size
-  priority            = "Spot"
-  admin_username      = "adminuser"
-  eviction_policy     = "Deallocate"
+  #checkov:skip=CKV_AZURE_50:Extensions may be used in the future
+  name                  = var.name
+  resource_group_name   = var.resource_group_name
+  location              = var.location
+  size                  = var.vm_size
+  priority              = "Spot"
+  admin_username        = "adminuser"
+  eviction_policy       = "Deallocate"
   network_interface_ids = var.network_interface_ids
 
   admin_ssh_key {

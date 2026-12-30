@@ -19,10 +19,10 @@ variable "nsg_id" {
 }
 
 variable "private_endpoint_network_policies" {
-  type = string
+  type    = string
   default = "Disabled"
   validation {
-      condition = contains(["Enabled","Disabled","NetworkSecurityGroupEnabled","RouteTableEnabled" ],var.private_endpoint_network_policies)
-      error_message = " Must contain Enabled, Disabled, NetworkSecurityGroupEnabled, RouteTableEnabled."
-    }
+    condition     = contains(["Enabled", "Disabled", "NetworkSecurityGroupEnabled", "RouteTableEnabled"], var.private_endpoint_network_policies)
+    error_message = " Must contain Enabled, Disabled, NetworkSecurityGroupEnabled, RouteTableEnabled."
+  }
 }

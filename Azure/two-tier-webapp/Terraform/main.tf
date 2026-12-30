@@ -1,3 +1,4 @@
+#testingpr-apply
 locals {
   env_lower = lower(var.environment)
 
@@ -21,7 +22,7 @@ data "azurerm_private_dns_zone" "dns_zone_sql" {
 }
 resource "azurerm_resource_group" "RG-App" {
   name     = "RG-${var.environment}"
-  location = "Eastus2"
+  location = "westus2"
 
   tags = local.common_tags
 }
@@ -96,6 +97,7 @@ resource "azurerm_network_interface_application_security_group_association" "asg
 #Public IPs
 
 resource "azurerm_network_interface" "public_nic" {
+  #checkov:skip=CKV_AZURE_119:Labworkload uses public nic directly on VM. Production workloads would use a load balancer.
   name                = "${var.environment}_nic"
   location            = azurerm_resource_group.RG-App.location
   resource_group_name = azurerm_resource_group.RG-App.name
@@ -145,8 +147,8 @@ module "private_endpoint" {
 module "sql_server" {
   source              = "./Modules/SQL-Server"
   resource_group_name = azurerm_resource_group.RG-App.name
-  location            = "westus2"
-  sql_server_name     = "sql-${local.env_lower}-wus2-37361"
+  location            = "westus3"
+  sql_server_name     = "sql-${local.env_lower}-wus3-37369"
   sql_admin_login     = var.sql_admin_login
   sql_admin_pass      = var.sql_admin_pass
   tags                = local.common_tags
@@ -168,5 +170,4 @@ module "virtual_machine" {
   network_interface_ids = [azurerm_network_interface.public_nic.id]
   admin_ssh_key         = data.azurerm_ssh_public_key.ssh_store.public_key
   tags                  = local.common_tags
-  depends_on = [ module.sql_db ]
 }

@@ -3,7 +3,7 @@ resource "azurerm_private_endpoint" "SQL_private_endpoint" {
   location            = var.location
   resource_group_name = var.resource_group_name
   subnet_id           = var.subnet_id
-#connects private endpoint to a resource (the sql server)
+  #connects private endpoint to a resource (the sql server)
   private_service_connection {
     name                           = var.service_connection_name
     private_connection_resource_id = var.target_resource_id

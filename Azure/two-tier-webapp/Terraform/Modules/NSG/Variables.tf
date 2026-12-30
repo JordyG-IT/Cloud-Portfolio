@@ -27,11 +27,11 @@ variable "tags" { type = map(string) }
 
 
 variable "public_subnet_address_space" {
-  type = list(string)
+  type    = list(string)
   default = []
 }
 
 variable "sql_source_asg_id" {
-  type = list(string)
+  type    = list(string)
   default = null
 }
