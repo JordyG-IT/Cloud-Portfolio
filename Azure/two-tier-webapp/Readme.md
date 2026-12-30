@@ -110,6 +110,7 @@ The environment was initially built manually to understand and validate the arch
 
 The pipeline and security scans currently run in my private lab repo.
 They will move here along with an approval gate.
+The workflow files are in [`pipelines/`](pipelines/) for reference.
 
 Every pull request that changes the Terraform code gets an automatic
 plan, so infrastructure changes can be reviewed before they are merged.
