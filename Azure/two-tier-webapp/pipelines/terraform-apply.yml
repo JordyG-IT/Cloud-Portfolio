@@ -1,0 +1,28 @@
+name: terraform-apply
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Cloud-Portfolio/Azure/two-tier-webapp/Terraform/**"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: Cloud-Portfolio/Azure/two-tier-webapp/Terraform
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          cli_config_credentials_token: ${{ secrets.HCP }}
+          terraform_version: "~1.16.0"
+      - run: terraform fmt -check -recursive
+      - run: terraform init -input=false
+      - run: terraform validate
+      - run: terraform apply -input=false -auto-approve

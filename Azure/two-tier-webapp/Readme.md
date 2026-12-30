@@ -38,7 +38,7 @@ This project demonstrates a secure two-tier hosting pattern in Azure, using netw
 
 The application and data tiers are separated into dedicated subnets.
 
-The Ubuntu VM is exposed to the Internet through a public IP and accepts HTTPS traffic on TCP 443. HTTP traffic on TCP 80 is not permitted.
+The Ubuntu VM has a public IP and accepts HTTPS traffic on TCP 443 from approved IP addresses only. HTTP traffic on TCP 80 is not permitted.
 
 The database is not exposed through a public endpoint. Application-to-database communication uses an Azure SQL Private Endpoint.
 
@@ -108,7 +108,8 @@ The environment was initially built manually to understand and validate the arch
 
 ### Continuous Integration
 
-This pipeline currently runs in my private lab repo and will move here once the deployment stage is finished.
+The pipeline and security scans currently run in my private lab repo.
+They will move here along with an approval gate.
 
 Every pull request that changes the Terraform code gets an automatic
 plan, so infrastructure changes can be reviewed before they are merged.
@@ -145,11 +146,30 @@ before merging is the gate.
   private endpoint in the app's network.
 - **My own policy blocked the fix.** West US 3 wasn't an allowed
   location, so Azure denied it until I approved the region on purpose.
-- **HCP uses a separate identity for plan and apply.** Plans worked, but
-  applies failed until Azure trusted both.
+- **HCP logs in to Azure separately for plan and apply.** Plans worked,
+  but applies failed until Azure had a matching credential for both.
+- **My resource lock blocked the teardown.** I locked the shared DNS
+  resource group, but locks apply to everything inside it, so Terraform
+  couldn't remove the app's own DNS record and network link.
+
+## Security Scanning
+| Tool | Checks for | Runs on | Status |
+|---|---|---|---|
+| Gitleaks | Secrets in code and git history | Every push and pull request | Active |
+| Checkov | Insecure Terraform settings | Terraform changes | Active, report only |
+| Trivy | Vulnerabilities in container images | Image builds | Planned |
+
+#### Checkov rollout
+I started Checkov in report-only mode, the same way I rolled out my
+Azure policies. The first scan passed 127 checks and failed 10:
+
+- **Fixed (1):** set the minimum TLS version on the SQL server
+- **Skipped with a written reason (8):** for example, zone redundancy
+  isn't worth the cost in a lab
+- **Still open (1):** SQL uses a password instead of Entra ID login.
+  Once that's fixed, Checkov will block pull requests that fail.
 
 ## Guardrails - Using Azure policy
-
 
 Azure Policy keeps the lab inside defined limits. It restricts where resources can be deployed, limits which VM sizes can be used, and flags configurations that don't follow the secure design. The policies are grouped into a custom initiative and assigned at the subscription scope.
 
@@ -159,7 +179,7 @@ Azure Policy keeps the lab inside defined limits. It restricts where resources c
 
 | Policy | Effect | Purpose |
 |---|---|---|
-| Allowed locations | Deny | Restricts deployments to West US 2 and West US 3 so the whole stack stays in one region and avoids cross-region traffic costs |
+| Allowed locations | Deny | Keeps deployments in West US 2. West US 3 is also allowed, only because Azure SQL was restricted in West US 2 |
 | Allowed virtual machine size SKUs | Deny | Limits VMs to `Standard_B2s` and `Standard_D2s_v3` to keep lab costs predictable |
 | Public network access on Azure SQL Database should be disabled | Audit | Confirms the SQL server is only reachable through its private endpoint |
 | Require the `environment` tag | Audit | Keeps every resource tagged consistently with the Terraform `common_tags` |
